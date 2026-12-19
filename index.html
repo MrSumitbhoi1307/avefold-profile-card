@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Profile</title>
+  <script>
+    (() => {
+      let savedTheme;
+      try {
+        savedTheme = localStorage.getItem('profile-theme');
+      } catch (error) {
+        // Storage may be unavailable in some browser contexts.
+      }
+      const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme =
+        savedTheme === 'dark' || savedTheme === 'light'
+          ? savedTheme
+          : systemDark ? 'dark' : 'light';
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #edf1fa;
+      --surface: #ffffff;
+      --text: #20283c;
+      --muted: #59657b;
+      --line: #dce2ee;
+      --accent: #5146bd;
+      --chip: #efedff;
+      --glow: #c8c2ff;
+      --shadow: 0 24px 65px #34335b20;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #141725;
+      --surface: #202537;
+      --text: #f1f2fa;
+      --muted: #b2b9d0;
+      --line: #363d54;
+      --accent: #c0b7ff;
+      --chip: #34304f;
+      --glow: #423878;
+      --shadow: 0 24px 65px #00000045;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(ellipse at 15% 10%, var(--glow), transparent 48%), var(--background);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .profile {
+      width: min(100%, 420px);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .cover {
+      height: 136px;
+      position: relative;
+      background: linear-gradient(120deg, #4338a4, #7065d9 55%, #9b90eb);
+      overflow: hidden;
+    }
+    .cover::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border: 1px solid #ffffff40;
+      border-radius: 50%;
+      right: -48px;
+      top: -125px;
+      box-shadow: 0 0 0 22px #ffffff12, 0 0 0 45px #ffffff10, 0 0 0 70px #ffffff0d;
+      pointer-events: none;
+    }
+    .theme-toggle {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 12px;
+      border: 1px solid #ffffff70;
+      border-radius: 30px;
+      background: #30286b;
+      color: white;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-toggle:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+    .content { padding: 0 28px 30px; }
+    .avatar {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 84px;
+      height: 84px;
+      margin-top: -42px;
+      border: 5px solid var(--surface);
+      border-radius: 50%;
+      background: var(--chip);
+      color: var(--accent);
+    }
+    h1 { margin: 16px 0 3px; font-size: 30px; letter-spacing: -1.2px; line-height: 1.2; }
+    .role { margin: 0; font-size: 16px; color: var(--muted); }
+    .skills { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+    h2 { margin: 0 0 12px; font-size: 13px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
+    ul { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
+    li { padding: 7px 13px; border-radius: 20px; background: var(--chip); color: var(--accent); font-size: 14px; font-weight: 600; }
+    .copy-email {
+      margin-top: 22px;
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--chip);
+      color: var(--accent);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-email:hover { border-color: var(--accent); }
+    .copy-email:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .profile-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .profile-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--chip);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .profile-links a:hover { border-color: var(--accent); }
+    .profile-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    @media (max-width: 480px) {
+      .copy-email { width: 100%; min-height: 44px; }
+      .profile-links a { flex: 1 1 auto; min-height: 44px; }
+    }
+    body {
+      position: relative;
+      isolation: isolate;
+      background: var(--background);
+      transition: background-color .4s ease, color .4s ease;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 15% 20%, #a99aff65, transparent 48%),
+                  radial-gradient(ellipse at 85% 75%, #70c8d44d, transparent 45%);
+      background-size: 140% 140%;
+      animation: ambient-drift 20s ease-in-out infinite alternate;
+      transition: opacity .4s ease;
+    }
+    :root[data-theme="dark"] body::before { opacity: .35; }
+    .profile {
+      width: min(100%, 440px);
+      box-shadow: var(--shadow);
+      animation: card-enter .65s ease-out both;
+      transition: transform .25s ease, box-shadow .25s ease,
+                  background-color .4s ease, border-color .4s ease;
+    }
+    .profile:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 30px 75px #29244b40;
+    }
+    .avatar {
+      background: linear-gradient(135deg, #7566d9, #b49ef2 60%, #d5b6ec);
+      color: #21194e;
+      font-size: 27px;
+      font-weight: 750;
+      letter-spacing: -1.5px;
+      box-shadow: 0 0 0 2px #a99aff70, 0 0 20px #8c75ef50;
+      transition: border-color .4s ease;
+    }
+    .avatar-crop {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+    .avatar-crop img {
+      position: absolute;
+      width: 160%;
+      height: 160%;
+      left: -30%;
+      top: -2%;
+      object-fit: cover;
+      object-position: center 28%;
+    }
+    .avatar-crop img[hidden] { display: none; }
+    h1 { font-size: clamp(27px, 7vw, 34px); }
+    .role { line-height: 1.5; }
+    .skills { margin-top: 22px; }
+    .role, h1, h2 { transition: color .4s ease; }
+    .skills { transition: border-color .4s ease; }
+    .skills li {
+      animation: chip-enter .45s ease-out both;
+    }
+    .skills li:nth-child(1) { animation-delay: .20s; }
+    .skills li:nth-child(2) { animation-delay: .30s; }
+    .skills li:nth-child(3) { animation-delay: .40s; }
+    .content { padding: 0 clamp(20px, 6vw, 30px) 30px; }
+    .profile-links { margin-top: 10px; }
+    .profile-links a { flex: 1 1 auto; min-height: 44px; }
+    .copy-email { margin-top: 20px; width: 100%; min-height: 44px; }
+    .theme-toggle, .copy-email, .profile-links a, .skills li {
+      transition: transform .18s ease, box-shadow .18s ease,
+                  background-color .4s ease, color .4s ease, border-color .4s ease;
+    }
+    .theme-toggle:hover, .copy-email:hover, .profile-links a:hover, .skills li:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px #6354ad30;
+    }
+    .theme-toggle:active, .copy-email:active, .profile-links a:active, .skills li:active {
+      transform: translateY(0) scale(.96);
+      box-shadow: none;
+    }
+    @keyframes ambient-drift {
+      from { background-position: 0% 20%; }
+      to { background-position: 100% 80%; }
+    }
+    @keyframes card-enter {
+      from { opacity: 0; translate: 0 16px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+    @keyframes chip-enter {
+      from { opacity: 0; translate: 0 8px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      .profile:hover, .theme-toggle:hover, .copy-email:hover, .profile-links a:hover,
+      .skills li:hover, .theme-toggle:active, .copy-email:active,
+      .profile-links a:active, .skills li:active { transform: none; }
+    }
+    body { overflow-x: clip; }
+    .profile { min-width: 0; }
+    .avatar {
+      width: 110px;
+      height: 110px;
+      margin-top: -55px;
+      border: 5px solid #fff;
+      box-shadow: 0 0 0 2px #a99aff80, 0 0 24px #8c75ef60;
+    }
+    .name-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin: 18px 0 4px;
+    }
+    .name-area h1 { margin: 0; }
+    .availability {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--chip);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+      transition: color .4s ease, background-color .4s ease, border-color .4s ease;
+    }
+    .availability-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22b66c;
+      animation: availability-pulse 2s ease-out infinite;
+    }
+    @keyframes availability-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 #22b66c55; }
+      60% { box-shadow: 0 0 0 5px #22b66c00; }
+    }
+    .tagline {
+      margin: 12px 0 0;
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+      transition: color .4s ease;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 20px;
+      padding: 14px 0;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      transition: border-color .4s ease;
+    }
+    .stat { text-align: center; padding: 0 4px; }
+    .stat + .stat { border-left: 1px solid var(--line); }
+    .stat strong, .stat span { display: block; }
+    .stat strong { color: var(--text); font-size: 16px; line-height: 1.4; }
+    .stat span { color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .stat strong, .stat span, .stat + .stat { transition: color .4s ease, border-color .4s ease; }
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .profile:hover {
+        transform: perspective(1000px) translateY(-4px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .availability-dot { animation: none; }
+      .profile:hover { transform: none; }
+    }
+    @media (max-width: 360px) {
+      body { padding: 12px; }
+      .stat strong { font-size: 14px; }
+      .stat span { font-size: 10px; }
+    }
+    .cover { height: 88px; }
+    .avatar { width: 94px; height: 94px; margin-top: -47px; }
+    .content { padding: 0 clamp(18px, 5vw, 26px) 22px; }
+    .name-area { margin: 12px 0 2px; gap: 6px 10px; }
+    .name-area h1 { font-size: clamp(26px, 6vw, 30px); }
+    .role { line-height: 1.35; }
+    .tagline { margin: 6px 0 0; line-height: 1.4; }
+    .stats { margin-top: 12px; padding: 8px 0; }
+    .skills { margin-top: 14px; padding-top: 12px; }
+    .skills h2 { margin-bottom: 8px; }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .actions .profile-links { display: contents; }
+    .actions .copy-email, .actions .profile-links a {
+      width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      margin: 0;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    @media (max-width: 480px) {
+      .actions { grid-template-columns: minmax(0, 1fr); }
+      .actions .copy-email, .actions .profile-links a { min-height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="profile" aria-labelledby="profile-name">
+    <div class="cover">
+      <button class="theme-toggle" type="button" id="theme-toggle" aria-pressed="false">
+        <span aria-hidden="true" id="theme-icon">&#9790;</span><span id="theme-label">Dark mode</span>
+      </button>
+    </div>
+    <div class="content">
+      <div class="avatar">
+        <div class="avatar-crop">
+          <img src="./profile.jpg" alt="Sumit Bhoi"
+               onerror="this.hidden = true; this.nextElementSibling.hidden = false;">
+          <span hidden aria-label="Sumit Bhoi">SB</span>
+        </div>
+      </div>
+      <div class="name-area">
+        <h1 id="profile-name">Sumit Bhoi</h1>
+        <span class="availability"><span class="availability-dot" aria-hidden="true"></span>Available immediately</span>
+      </div>
+      <p class="role">Software Engineer (MERN Stack)</p>
+      <p class="tagline">I build clean, reliable full-stack web apps.</p>
+      <div class="stats" aria-label="Profile statistics">
+        <div class="stat"><strong>6 months</strong><span>Internship</span></div>
+        <div class="stat"><strong>6</strong><span>Projects built</span></div>
+        <div class="stat"><strong>Remote</strong><span>Ready</span></div>
+      </div>
+      <section class="skills" aria-labelledby="skills-heading">
+        <h2 id="skills-heading">Technical skills</h2>
+        <ul><li>React.js</li><li>Node.js</li><li>MongoDB</li></ul>
+      </section>
+      <div class="actions">
+      <button class="copy-email" id="copy-email" type="button" aria-live="polite">Copy Email</button>
+      <nav class="profile-links" aria-label="Profile links">
+        <a href="https://github.com/MrSumitBhoi1307" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://sumit-portfolio-one-phi.vercel.app/" target="_blank" rel="noopener noreferrer">Portfolio</a>
+        <a href="https://www.linkedin.com/in/sumit-bhoi/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </nav>
+      </div>
+    </div>
+  </main>
+  <script>
+    const card = document.querySelector('.profile');
+    const tiltEnabled = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    function resetTilt() {
+      card.style.removeProperty('--tilt-x');
+      card.style.removeProperty('--tilt-y');
+    }
+    card.addEventListener('pointermove', (event) => {
+      if (!tiltEnabled.matches || event.pointerType !== 'mouse') return;
+      const bounds = card.getBoundingClientRect();
+      const x = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
+      const y = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
+      card.style.setProperty('--tilt-x', `${-y * 3}deg`);
+      card.style.setProperty('--tilt-y', `${x * 3}deg`);
+    });
+    card.addEventListener('pointerleave', resetTilt);
+    card.addEventListener('pointercancel', resetTilt);
+    tiltEnabled.addEventListener('change', resetTilt);
+    const toggle = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    const label = document.getElementById('theme-label');
+    function updateToggle() {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      toggle.setAttribute('aria-pressed', String(dark));
+      icon.textContent = dark ? '\u2600' : '\u263E';
+      label.textContent = dark ? 'Light mode' : 'Dark mode';
+    }
+    updateToggle();
+    toggle.addEventListener('click', () => {
+      const dark = document.documentElement.dataset.theme !== 'dark';
+      const theme = dark ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      try {
+        localStorage.setItem('profile-theme', theme);
+      } catch (error) {
+        // The toggle still works when storage is unavailable.
+      }
+      updateToggle();
+    });
+    const copyButton = document.getElementById('copy-email');
+    let copyTimer;
+    copyButton.addEventListener('click', async () => {
+      const email = 'sumitbhoi2839@gmail.com';
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(email);
+        copied = true;
+      } catch (error) {
+        // Support browsers that do not expose the Clipboard API for local files.
+        const field = document.createElement('textarea');
+        field.value = email;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        try {
+          copied = document.execCommand('copy');
+        } catch (error) {
+          copied = false;
+        } finally {
+          field.remove();
+          copyButton.focus();
+        }
+      }
+      clearTimeout(copyTimer);
+      copyButton.textContent = copied ? 'Copied!' : 'Copy failed';
+      copyTimer = setTimeout(() => { copyButton.textContent = 'Copy Email'; }, 2000);
+    });
+  </script>
+</body>
+</html>
